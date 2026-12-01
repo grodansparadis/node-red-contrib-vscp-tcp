@@ -105,3 +105,6 @@ dist
 
 # Codacy local config
 .codacy/
+
+# Local Node-RED user directory (npm start)
+.node-red/
