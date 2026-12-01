@@ -71,6 +71,9 @@ module.exports = function(RED) {
     // The channel id is saved in flow context if a key to 
     // save it under is entered. 
     this.keyctx = config.keyctx;
+    // 'object' (default): msg.payload is the event as an object in the VSCP
+    // JSON event schema. 'string': the same event as a JSON string.
+    this.output = ('string' === config.output) ? 'string' : 'object';
     debuglog("keyctx: ",this.keyctx, typeof this.keyctx);
 
     this.nodeid = config.id; // Id for node from node-red
@@ -137,7 +140,7 @@ module.exports = function(RED) {
       var ev = new vscp.Event(strEvent);
       debuglogmsg("---------------- EVENT -------------------");
       debuglogmsg("Event:",ev.toJSONObj());
-      msg.payload = ev.toJSONObj();
+      msg.payload = ('string' === this.output) ? ev.toJSONObj() : ev.toJSON();
       this.send(msg);
     });
 

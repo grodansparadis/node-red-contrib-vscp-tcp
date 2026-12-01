@@ -325,21 +325,29 @@ module.exports = function(RED) {
     
       debuglog("Send event [func]",ev);
 
-      debuglog(ev,node.keyctx);
-        
-      // Get channel id
-      if ('string' === typeof node.keyctx ) {
-        node.chid = flowContext.get(node.keyctx + ".chid");
-        debuglog("Getting keyctx", node.chid, typeof node.chid );
-        ev.event.vscpObId = node.chid;
-        debuglog(ev);
-        debuglog("ev.event.vscpObId=",ev.event.vscpObId);
+      // Accept an event object (old or new VSCP JSON schema), a JSON string,
+      // a VSCP event string or a vscp.Event. Work on a copy so that the
+      // message payload is not changed.
+      var event;
+      try {
+        event = new vscp.Event(ev.event);
       }
-      else {
-        ev.event.vscpObId = 0;
-        debuglog("ev.event.vscpObId=",ev.event.vscpObId);
+      catch (err) {
+        node.error("Invalid VSCP event: " + err.message, ev.event);
+        return;
       }
 
+      // Get channel id
+      if ('string' === typeof node.keyctx && node.keyctx.length ) {
+        node.chid = flowContext.get(node.keyctx + ".chid");
+        debuglog("Getting keyctx", node.chid, typeof node.chid );
+        if ('number' === typeof node.chid) {
+          event.obid = node.chid;
+        }
+      }
+      debuglog("event.obid=",event.obid);
+
+      ev.event = event;
       node.vscpclient.sendEvent(ev);
       debuglog("ev.event sent");
 

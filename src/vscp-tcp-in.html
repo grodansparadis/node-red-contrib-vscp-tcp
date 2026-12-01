@@ -34,6 +34,7 @@ SOFTWARE.
             password: {value:"secret", required:true},
             filter: {value:"", type:"vscp-tcp-config-filter", required:false},
             keyctx: {value:"", required:false},
+            output: {value:"object"},
         },
         credentials: {
             username: {type:"text"},
@@ -78,6 +79,13 @@ SOFTWARE.
         <label for="node-input-keyctx"><i class="fa fa-tag"></i> Context key</label>
         <input type="text" id="node-input-keyctx" placeholder="ctxkey">
     </div>
+    <div class="form-row">
+        <label for="node-input-output"><i class="fa fa-sign-out"></i> Output</label>
+        <select id="node-input-output">
+            <option value="object">Event object</option>
+            <option value="string">JSON string</option>
+        </select>
+    </div>
 </script>
 
 <script type="text/x-red" data-help-name="vscp-tcp-in">
@@ -92,10 +100,11 @@ SOFTWARE.
      <h3>Outputs</h3>
        <dl class="message-properties">
         <dt>payload
-            <span class="property-type">object</span>
+            <span class="property-type">object | string</span>
         </dt>
-        <dd> the payload is the JSON cfoded event received from the remote 
-            VSCP host. See details below for format.</dd>
+        <dd> the event received from the remote VSCP host in the VSCP JSON event
+            format. An object by default, or a JSON string if <b>Output</b> is set
+            to <i>JSON string</i>. See details below for the format.</dd>
       </dl>
     
     <h3>Details</h3>
@@ -104,27 +113,24 @@ SOFTWARE.
          the VSCP daemon. The interface allows for filtering and for sending AND
          receiving VSCP events among many other things.
 
-         A VSCP JSON event object have thew following content
+         A VSCP JSON event has the following content
 <pre>
 {
-    vscpHead: 3,
-    vscpClass: 10,
-    vscpType: 6,
-    vscpObId: 0,
-    vscpTimeStamp: 0,
-    vscpDateTime: 2020-02-11T17:00:02.000Z,
-    vscpGuid: 'FF:FF:FF:FF:FF:FF:FF:FE:B8:27:EB:40:59:96:00:01',
-    vscpData: [ 1,2,3,4,5 ]
+    "head": 96,
+    "obid": 0,
+    "timestamp_ns": "0x18ed18e5c3aa6f00",
+    "class": 10,
+    "type": 6,
+    "guid": "FF:FF:FF:FF:FF:FF:FF:FE:B8:27:EB:40:59:96:00:01",
+    "data": [1,2,3,4,5]
 }
-</pre> 
-
-    <p><b>vscpTimeStamp</b>, <b>vscpObId</b> and <b>vscpDateTime</b> can be omitted and 
-        will still automatically get meaningful defaults. <b>vscpHead</b> can also often 
-        be omitted and if so will be set to zero. <b>vscpGuid/b> can be set to '-' 
-        to be initialized to the GUID of <b>remote interface</b> which is enough to identify a 
-        common client. See <a href="https://docs.vscp.org/spec/latest">VSCP Specification</a> for VSCP class/type's and 
-        data content.</p>
-
+</pre>
+    <p><b>timestamp_ns</b> is the event time as nanoseconds since 1970-01-01 UTC
+        (Unix time). It is a 64-bit value and is therefore given as a hex string
+        to keep its precision. Events received in the legacy format, with a
+        <b>datetime</b> and a microsecond <b>timestamp</b>, are converted to
+        <b>timestamp_ns</b>. See <a href="https://docs.vscp.org/spec/latest">VSCP Specification</a>
+        for VSCP class/type's and data content.</p>
     <p>Set a filter to just get the events you really is interested in from the remote host.</p> 
      
     <p>Set a unique <b>context<(b>) if you want a sending and receiving VSCP node to work together. You 

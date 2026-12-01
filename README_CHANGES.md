@@ -9,6 +9,23 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 - No changes since the last release.
 
+## v1.2.19 - 2026-12-01
+
+- vscp-tcp-in: new **Output** setting. By default `msg.payload` is now the
+  event as an object in the VSCP JSON event schema (`head`, `obid`,
+  `timestamp_ns`, `class`, `type`, `guid`, `data`), with `timestamp_ns` as a
+  hex string; select *JSON string* to get the same event as a string. It used
+  to be a JSON string with `vscpclass`/`vscptype` keys.
+- vscp-tcp-in: events the server sends in the new string format (with
+  `timestamp_ns`) get the right time (node-vscp-tcp ^1.1.7); legacy events
+  with datetime + timestamp are converted to `timestamp_ns`.
+- vscp-tcp-out: the payload can be an event object (current or legacy key
+  names), a JSON string or a VSCP event string; it is sent with
+  `timestamp_ns`. The channel id from the context key now also applies when
+  the event has an `obid`, and `msg.payload` is no longer changed.
+- Help texts show the VSCP JSON event schema.
+- node-vscp ^1.3.3, node-vscp-tcp ^1.1.7.
+
 ## v1.2.18 - 2026-12-01
 
 - VSCP dependencies updated to node-red-contrib-vscp ^1.3.3, node-vscp ^1.3.1,
