@@ -3,6 +3,8 @@
 
 ![VSCP-LOGO](./images/logo_100.png)
 
+**Documentation:** <https://docs.vscp.org/>
+
 VSCP tcp/ip interface input/output nodes for node-red that can receive/transmit events from/to a VSCP daemon or host. It is a perfect companion to [the other node.js modules](https://www.npmjs.com/settings/akhe/packages) that are available for VSCP.
 
 This assumes you have Node-RED already installed and working, if you need to install Node-RED see [here](https://nodered.org/docs/getting-started/installation)
