@@ -7,6 +7,9 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+## v1.2.20 - 2026-12-29
+
+- Leave the local --inspect/ Node-RED folder, a 2020 crash report and an old package file out of the npm package (all versions from 1.2.0 to 1.2.19 included them); --inspect/ is no longer tracked in git
 - Docs: link to the documentation at the top of the README
 - package-lock.json: node-vscp-class 1.0.25 and node-vscp-type 1.0.24 (CLASS1.ENERGY_STATUS definitions)
 

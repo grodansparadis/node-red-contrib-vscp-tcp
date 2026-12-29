@@ -4,3 +4,7 @@
 .vscode
 .gitignore
 .codacy/
+# Old packages, local Node-RED runs and crash reports
+*.tgz
+--inspect/
+report.*.json

@@ -108,3 +108,6 @@ dist
 
 # Local Node-RED user directory (npm start)
 .node-red/
+
+# Local Node-RED run (node-red -u --inspect by mistake)
+--inspect/
