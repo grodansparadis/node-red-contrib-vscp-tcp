@@ -94,7 +94,12 @@ module.exports = function(RED) {
     // Config node state
     this.connected = false;
     this.connecting = false;
+    this.loggedin = false;
     this.options = {};
+
+    // Events waiting to be sent
+    this.queue = [];
+    this.sending = false;
 
     this.connecting = true; 
     this.status({fill:"yellow",shape:"dot",text:"node-red:common.status.connecting..."});
@@ -144,6 +149,11 @@ module.exports = function(RED) {
       debuglog("---------------- DISCONNECT -------------------");
       node.connected = false;
       node.connecting = false;
+      node.loggedin = false;
+
+      // No response will come for a command sent on the old connection
+      node.vscpclient.cmdQueue = [];
+      node.sending = false;
       node.status({fill:"red",shape:"dot",text:"disconnected"});
     });
 
@@ -270,9 +280,18 @@ module.exports = function(RED) {
         debuglog("noop response: "+response.result);
 
         node.status({fill:"green",shape:"dot",text:"connected"});
+
+        // Send events that came in before the login was done
+        node.loggedin = true;
+        sendQueue();
         
       }
       doAsync().catch(err => {
+        // A socket that timed out must not connect later on
+        if ( !node.connected && client.socket ) {
+          client.socket.destroy();
+        }
+        node.connecting = false;
         node.error(err.message);
         debuglog(err.message);
         node.status({fill:"red",shape:"dot",text:"Connection error: "+err.message});
@@ -337,19 +356,48 @@ module.exports = function(RED) {
         return;
       }
 
-      // Get channel id
-      if ('string' === typeof node.keyctx && node.keyctx.length ) {
-        node.chid = flowContext.get(node.keyctx + ".chid");
-        debuglog("Getting keyctx", node.chid, typeof node.chid );
-        if ('number' === typeof node.chid) {
-          event.obid = node.chid;
+      ev.event = event;
+      node.queue.push(ev);
+      sendQueue();
+
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // sendQueue
+    //
+    // The daemon can leave a second command unhandled until it gets more
+    // data, so wait for the response before the next event is sent.
+    //
+
+    async function sendQueue() {
+
+      if ( node.sending ) {
+        return;
+      }
+
+      node.sending = true;
+      while ( node.loggedin && node.queue.length ) {
+        const ev = node.queue.shift();
+
+        try {
+          // Get channel id
+          if ('string' === typeof node.keyctx && node.keyctx.length ) {
+            node.chid = flowContext.get(node.keyctx + ".chid");
+            debuglog("Getting keyctx", node.chid, typeof node.chid );
+            if ('number' === typeof node.chid) {
+              ev.event.obid = node.chid;
+            }
+          }
+          debuglog("event.obid=",ev.event.obid);
+
+          await node.vscpclient.sendEvent(ev);
+          debuglog("ev.event sent");
+        }
+        catch (err) {
+          node.error("Failed to send event: " + (err.response || err.message), ev.event);
         }
       }
-      debuglog("event.obid=",event.obid);
-
-      ev.event = event;
-      node.vscpclient.sendEvent(ev);
-      debuglog("ev.event sent");
+      node.sending = false;
 
     }
             

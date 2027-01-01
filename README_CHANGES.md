@@ -7,6 +7,11 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- vscp-tcp-out: events are sent one at a time, and not before the node has
+  logged in. Events that came in during a restart or close together could get
+  lost or be sent late, and one that the server refused could stop Node-RED
+  (#4). The node now also tries again if the first connect fails.
+
 ## v1.2.20 - 2026-12-29
 
 - Leave the local --inspect/ Node-RED folder, a 2020 crash report and an old package file out of the npm package (all versions from 1.2.0 to 1.2.19 included them); --inspect/ is no longer tracked in git
